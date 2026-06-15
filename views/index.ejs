@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Shortener</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>URL <span>Shortener</span></h1>
+    <p class="sub">Paste a long URL and get a short, shareable link.</p>
+
+    <form method="POST" action="/api/shorten" id="form" class="form">
+      <input type="url" name="url" placeholder="https://example.com/very/long/url" required class="input" />
+      <button type="submit" class="btn">Shorten</button>
+    </form>
+
+    <div id="result" class="result" style="display:none;">
+      <p>Your short URL:</p>
+      <a id="shortLink" href="#" target="_blank"></a>
+      <button class="btn copy" onclick="copyLink()">Copy</button>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault()
+      const url = e.target.url.value
+      const res = await fetch('/api/shorten', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      })
+      const data = await res.json()
+      if (data.shortUrl) {
+        document.getElementById('shortLink').href = data.shortUrl
+        document.getElementById('shortLink').textContent = data.shortUrl
+        document.getElementById('result').style.display = 'block'
+      }
+    })
+
+    function copyLink() {
+      const link = document.getElementById('shortLink')
+      navigator.clipboard.writeText(link.textContent)
+      alert('Copied!')
+    }
+  </script>
+</body>
+</html>
